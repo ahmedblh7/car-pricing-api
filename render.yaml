@@ -1,0 +1,10 @@
+# Render Blueprint: runs the image published by the CI pipeline.
+services:
+  - type: web
+    name: car-pricing-api
+    runtime: image
+    image:
+      url: ghcr.io/ahmedblh7/car-pricing-api:latest
+    region: frankfurt
+    plan: free
+    healthCheckPath: /health
