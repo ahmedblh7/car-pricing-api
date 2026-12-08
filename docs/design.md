@@ -65,7 +65,7 @@ Taken from part 13 of the development notebook:
 - `prix_vehicule`, `poids_vehicule` and `cylindre_vehicule` accept 0, which means "missing" in
   the data.
 - `NaN` and `Infinity` are rejected and never echoed in error messages.
-- A prediction that is not a finite number returns 422.
+- A prediction that is not a finite number, or an amount above 1,000,000, returns 422.
 
 ## Tests
 

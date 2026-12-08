@@ -15,6 +15,9 @@ LOGISTIC_C = 0.01
 GAMMA_ALPHA = 0.3
 # Categories seen in less than 1 % of contracts are grouped together.
 RARE_THRESHOLD = 0.01
+# The largest claim in the training data is about 22 000. Beyond this ceiling the Gamma GLM
+# is only extrapolating, so the contract is rejected instead of being priced.
+MAX_AMOUNT = 1_000_000
 
 # Frequency model: the 23 variables kept by the variable selection (notebook part 12).
 FREQUENCY_NUMERIC = [

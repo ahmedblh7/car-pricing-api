@@ -86,3 +86,15 @@ def test_extra_fields_are_ignored(client, contract):
 @pytest.mark.parametrize("path", ["/docs", "/openapi.json"])
 def test_documentation_is_served(client, path):
     assert client.get(path).status_code == 200
+
+
+def test_absurd_amount_is_rejected(client, contract):
+    """Each value is within bounds, but together they are far outside the training data."""
+    extremes = {
+        "prix_vehicule": 1_000_000,
+        "poids_vehicule": 100_000,
+        "din_vehicule": 1,
+        "cylindre_vehicule": 20_000,
+        "vitesse_vehicule": 600,
+    }
+    assert client.post("/predict", json={**contract, **extremes}).status_code == 422
