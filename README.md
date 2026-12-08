@@ -3,6 +3,9 @@
 Machine learning API that prices one car insurance contract:
 **pure premium = claim frequency × claim amount**.
 
+**Live API:** <https://car-pricing-api-hi5l.onrender.com/docs> (free Render instance: after
+15 minutes without traffic, the first request takes about a minute).
+
 | Route | Method | Response |
 |---|---|---|
 | `/health` | GET | `{"status": "ok"}` |
