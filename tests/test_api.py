@@ -98,3 +98,9 @@ def test_absurd_amount_is_rejected(client, contract):
         "vitesse_vehicule": 600,
     }
     assert client.post("/predict", json={**contract, **extremes}).status_code == 422
+
+
+def test_root_redirects_to_the_documentation(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"

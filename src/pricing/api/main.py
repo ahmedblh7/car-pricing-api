@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from pricing import config
 from pricing.api.schemas import Amount, Contract, Frequency, Health, Premium
@@ -47,6 +47,10 @@ def create_app(models_dir: Path = config.MODELS_DIR) -> FastAPI:
     )
     app.add_exception_handler(RequestValidationError, _invalid_input)
     app.add_exception_handler(OutOfDomainError, _out_of_domain)
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/docs")
 
     @app.get("/health", response_model=Health)
     def health():
