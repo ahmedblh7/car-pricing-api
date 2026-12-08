@@ -38,12 +38,16 @@ EXAMPLE_CONTRACT = {
 }
 
 
-def _text(max_length: int = 100):
-    return Field(min_length=1, max_length=max_length)
+def _text(description: str, max_length: int = 100):
+    return Field(description=description, min_length=1, max_length=max_length)
 
 
-def _between(low: float, high: float):
-    return Field(ge=low, le=high)
+def _between(low: float, high: float, description: str):
+    return Field(description=description, ge=low, le=high)
+
+
+def _choice(description: str):
+    return Field(description=description)
 
 
 class Contract(BaseModel):
@@ -56,36 +60,54 @@ class Contract(BaseModel):
         json_schema_extra={"examples": [EXAMPLE_CONTRACT]},
     )
 
-    id_client: str = _text()
-    id_vehicule: str = _text()
-    id_contrat: str = _text()
-    bonus: float = _between(0, 5)
-    type_contrat: Literal["Mini", "Median1", "Median2", "Maxi"]
-    duree_contrat: int = _between(1, 150)
-    anciennete_info: int = _between(0, 150)
-    freq_paiement: Literal["Monthly", "Quarterly", "Biannual", "Yearly"]
-    paiement: Literal["Yes", "No"]
-    utilisation: Literal["Retired", "WorkPrivate", "Professional", "AllTrips"]
-    code_postal: str = _text(10)
-    conducteur2: Literal["Yes", "No"]
-    age_conducteur1: int = _between(0, 150)
-    age_conducteur2: int = _between(0, 150)
-    sex_conducteur1: Literal["F", "M"]
-    sex_conducteur2: Literal["F", "M"] | None
-    anciennete_permis1: int = _between(0, 150)
-    anciennete_permis2: int = _between(0, 150)
-    anciennete_vehicule: float | None = _between(0, 150)
-    cylindre_vehicule: int = _between(0, 20_000)
-    din_vehicule: int = _between(1, 2_000)
-    essence_vehicule: Literal["Gasoline", "Diesel", "Hybrid"]
-    marque_vehicule: str = _text()
-    modele_vehicule: str = _text()
-    debut_vente_vehicule: int = _between(0, 150)
-    fin_vente_vehicule: int = _between(0, 150)
-    vitesse_vehicule: int = _between(0, 600)
-    type_vehicule: Literal["Tourism", "Commercial"]
-    prix_vehicule: int = _between(0, 1_000_000)
-    poids_vehicule: int = _between(0, 100_000)
+    id_client: str = _text("Client identifier (not used by the models)")
+    id_vehicule: str = _text("Vehicle identifier for this client (not used)")
+    id_contrat: str = _text("Contract identifier (not used)")
+    bonus: float = _between(0, 5, "No-claims coefficient: below 1 is a bonus, above 1 a penalty")
+    type_contrat: Literal["Mini", "Median1", "Median2", "Maxi"] = _choice(
+        "Cover level, from third party (Mini) to comprehensive (Maxi)"
+    )
+    duree_contrat: int = _between(1, 150, "Years since the contract was subscribed")
+    anciennete_info: int = _between(0, 150, "Years since the contract was last modified")
+    freq_paiement: Literal["Monthly", "Quarterly", "Biannual", "Yearly"] = _choice(
+        "Premium payment frequency"
+    )
+    paiement: Literal["Yes", "No"] = _choice("Pay-as-you-drive offer")
+    utilisation: Literal["Retired", "WorkPrivate", "Professional", "AllTrips"] = _choice(
+        "Vehicle use"
+    )
+    code_postal: str = _text("Postal code; only the department (first 2 characters) is used", 10)
+    conducteur2: Literal["Yes", "No"] = _choice("Is there a second driver?")
+    age_conducteur1: int = _between(0, 150, "Age of the main driver")
+    age_conducteur2: int = _between(0, 150, "Age of the second driver, 0 if none")
+    sex_conducteur1: Literal["F", "M"] = _choice("Sex of the main driver (not used for pricing)")
+    sex_conducteur2: Literal["F", "M"] | None = _choice(
+        "Sex of the second driver, null if none (not used for pricing)"
+    )
+    anciennete_permis1: int = _between(0, 150, "Years of licence, driver 1 (111 means unknown)")
+    anciennete_permis2: int = _between(0, 150, "Years of licence, driver 2, 0 if none")
+    anciennete_vehicule: float | None = _between(0, 150, "Vehicle age in years, null if unknown")
+    cylindre_vehicule: int = _between(0, 20_000, "Engine displacement in cm3, 0 if unknown")
+    din_vehicule: int = _between(1, 2_000, "Engine power in DIN horsepower")
+    essence_vehicule: Literal["Gasoline", "Diesel", "Hybrid"] = _choice("Fuel")
+    marque_vehicule: str = _text("Vehicle brand; unknown brands are accepted")
+    modele_vehicule: str = _text("Vehicle model (not used by the models)")
+    debut_vente_vehicule: int = _between(0, 150, "Years since the model went on sale")
+    fin_vente_vehicule: int = _between(0, 150, "Years since the model stopped being sold")
+    vitesse_vehicule: int = _between(0, 600, "Top speed in km/h")
+    type_vehicule: Literal["Tourism", "Commercial"] = _choice("Vehicle type")
+    prix_vehicule: int = _between(0, 1_000_000, "Price of the new vehicle in euros, 0 if unknown")
+    poids_vehicule: int = _between(0, 100_000, "Vehicle weight in kg, 0 if unknown")
+
+
+class ErrorItem(BaseModel):
+    loc: list[str | int] = Field(description="Where the problem is, e.g. body, bonus")
+    msg: str = Field(description="What is wrong")
+    type: str = Field(description="Error code")
+
+
+class Error(BaseModel):
+    detail: list[ErrorItem] | str
 
 
 class Health(BaseModel):

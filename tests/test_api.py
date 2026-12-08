@@ -104,3 +104,26 @@ def test_root_redirects_to_the_documentation(client):
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 307
     assert response.headers["location"] == "/docs"
+
+
+@pytest.fixture(scope="module")
+def openapi(client):
+    return client.get("/openapi.json").json()
+
+
+def test_example_shown_in_swagger_is_accepted(client, openapi):
+    """Swagger "Try it out" sends this example: null values must not be lost."""
+    example = openapi["components"]["schemas"]["Contract"]["examples"][0]
+    assert client.post("/predict", json=example).status_code == 200
+
+
+def test_every_input_field_is_described(openapi):
+    fields = openapi["components"]["schemas"]["Contract"]["properties"]
+    assert [name for name, field in fields.items() if not field.get("description")] == []
+
+
+@pytest.mark.parametrize("route", ["/predict_frequency", "/predict_amount", "/predict"])
+def test_documented_error_format_is_the_real_one(openapi, route):
+    schema = openapi["paths"][route]["post"]["responses"]["422"]["content"]["application/json"]
+    assert schema["schema"]["$ref"].endswith("/Error")
+    assert "input" not in openapi["components"]["schemas"]["ErrorItem"]["properties"]
