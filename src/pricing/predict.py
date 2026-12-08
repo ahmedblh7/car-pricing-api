@@ -44,7 +44,10 @@ def predict_frequency(models: Models, contract: Mapping[str, Any]) -> float:
 
 def predict_amount(models: Models, contract: Mapping[str, Any]) -> float:
     frame = pd.DataFrame([dict(contract)])
-    return _finite(float(models.severity.predict(frame)[0]))
+    amount = _finite(float(models.severity.predict(frame)[0]))
+    if amount > config.MAX_AMOUNT:
+        raise OutOfDomainError("the contract is outside the range the model can price")
+    return amount
 
 
 def predict_premium(models: Models, contract: Mapping[str, Any]) -> dict[str, float]:
