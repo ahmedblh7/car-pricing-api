@@ -1,0 +1,9 @@
+data/
+*.csv
+!tests/reference/*.csv
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.superpowers/
