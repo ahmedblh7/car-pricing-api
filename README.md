@@ -1,9 +1,9 @@
-# Car insurance pricing API
+Car insurance pricing API
 
 Machine learning API that prices one car insurance contract:
 **pure premium = claim frequency × claim amount**.
 
-**Live API:** <https://car-pricing-api-hi5l.onrender.com/docs> (free Render instance: after
+Live API:** <https://car-pricing-api-hi5l.onrender.com/docs> (free Render instance: after
 15 minutes without traffic, the first request takes about a minute).
 
 | Route | Method | Response |
@@ -14,9 +14,8 @@ Machine learning API that prices one car insurance contract:
 | `/predict` | POST | `{"frequency": ..., "amount": ..., "premium": ...}` |
 
 Interactive documentation is served on `/docs`, the OpenAPI schema on `/openapi.json`.
-Field names are the French column names of the dataset, as imposed by the assignment.
 
-## Quick start
+Quick start
 
 Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
@@ -47,7 +46,7 @@ To retrain, put `train.csv` in `data/` (not versioned), then run
 `uv run python -m pricing.train`. Pickles must be loaded with the same scikit-learn version,
 which `uv.lock` pins.
 
-## Tests and quality
+Tests and quality
 
 ```bash
 uv run pytest --cov=pricing
