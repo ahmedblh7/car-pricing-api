@@ -1,0 +1,49 @@
+import pandas as pd
+import pytest
+
+# Example contract given in the assignment.
+EXAMPLE = {
+    "id_client": "A00000001",
+    "id_vehicule": "V01",
+    "id_contrat": "A00000001-V01",
+    "bonus": 0.5,
+    "type_contrat": "Maxi",
+    "duree_contrat": 29,
+    "anciennete_info": 9,
+    "freq_paiement": "Biannual",
+    "paiement": "No",
+    "utilisation": "Retired",
+    "code_postal": "36233",
+    "conducteur2": "No",
+    "age_conducteur1": 85,
+    "age_conducteur2": 0,
+    "sex_conducteur1": "M",
+    "sex_conducteur2": None,
+    "anciennete_permis1": 62,
+    "anciennete_permis2": 0,
+    "anciennete_vehicule": 10,
+    "cylindre_vehicule": 1587,
+    "din_vehicule": 98,
+    "essence_vehicule": "Gasoline",
+    "marque_vehicule": "PEUGEOT",
+    "modele_vehicule": "306",
+    "debut_vente_vehicule": 10,
+    "fin_vente_vehicule": 9,
+    "vitesse_vehicule": 182,
+    "type_vehicule": "Tourism",
+    "prix_vehicule": 20700,
+    "poids_vehicule": 1210,
+}
+
+
+@pytest.fixture
+def contract():
+    return dict(EXAMPLE)
+
+
+@pytest.fixture
+def make_frame():
+    def make(**changes):
+        return pd.DataFrame([{**EXAMPLE, **changes}])
+
+    return make
