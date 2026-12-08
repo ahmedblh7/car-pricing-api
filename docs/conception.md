@@ -5,11 +5,7 @@
 Mettre en production le modèle de prime développé en Data Science (TD 2, « Industrialisation
 IA ») : une API qui reçoit un contrat en JSON et renvoie la fréquence, le montant et la prime.
 
-Le travail est réalisé seul. Il est noté sur la qualité du code, l'usage de Git et GitHub, le
-fonctionnement de l'application et la capacité à expliquer chaque choix.
-
-**À éviter :** du code que son auteur ne sait pas expliquer, une architecture plus lourde que le
-besoin, un historique Git reconstitué après coup.
+L'application doit être simple, testée et explicable : chaque choix est justifié dans ce document.
 
 **Hors périmètre :** améliorer le modèle, réentraîner via l'API, authentification, base de
 données, interface graphique.
@@ -124,12 +120,14 @@ absents. Les tests sont écrits avant le code qu'ils vérifient.
 - **CI (GitHub Actions) :** installation avec `uv`, `ruff` (style et format), `pytest` avec
   couverture, construction de l'image et test du conteneur.
 - **CD :** publication de l'image sur GitHub Container Registry à chaque fusion dans `main`.
-- **Hébergement :** choisi après la veille demandée par le sujet (`docs/veille_deploiement.md`).
-  La création du compte chez l'hébergeur reste à la charge de l'auteur.
+- **Hébergement : Render**, qui exécute l'image Docker de l'API. La veille demandée par le
+  sujet (`docs/veille_deploiement.md`) compare les options et vérifie les limites de l'offre
+  gratuite. La création du compte Render reste à la charge de l'auteur.
 
 ## Organisation Git
 
-Dépôt privé. Une branche et une pull request par étape, relues et fusionnées par l'auteur.
+Dépôt public (le sujet n'impose rien). Les CSV et le sujet du TD ne sont pas publiés.
+Une branche et une pull request par étape, relues et fusionnées par l'auteur.
 Messages de commit au format `type: description`.
 
 1. Mise en place du projet
